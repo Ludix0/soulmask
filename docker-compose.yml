@@ -1,0 +1,56 @@
+services:
+  soulmask:
+    image: ludix0/soulmask:latest
+    container_name: soulmask
+    restart: unless-stopped
+    volumes:
+      - ${HOME}/volumes/soulmask/filesServer:/home/steam/soulmask_server
+      - ${HOME}/volumes/soulmask/saves:/home/steam/soulmask_server/WS/Saved
+      - ${HOME}/volumes/steamcmd:/home/steam/steamcmd
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      # Valeur fixe propre à ce projet (voir skill: pas dans le fichier partagé)
+      - UPDATE_ON_START=true
+      # --- Compte Steam ---
+      # Connexion anonyme (le serveur dédié Soulmask fonctionne sans compte Steam)
+      - STEAM_USER=
+      - STEAM_PASSWORD=
+      # --- Identité du serveur ---
+      - SERVER_NAME=${SERVER_NAME:-Ludix_Soulmask_FR}
+      - LEVEL_NAME=${LEVEL_NAME:-Level01_Main}
+      # --- Accès ---
+      - SERVER_PASSWORD=${password}
+      - ADMIN_PASSWORD=${adminPassword}
+      # --- Joueurs et guilde ---
+      - MAX_PLAYERS=${MAX_PLAYERS:-20}
+      - GONGHUI_MAX_MEMBER=${GONGHUI_MAX_MEMBER:-50}
+      # --- Mode de jeu ---
+      # true = PvP, false = PvE
+      - PVP_MODE=${PVP_MODE:-false}
+      # --- Sauvegardes ---
+      # SAVING_INTERVAL : intervalle de sauvegarde mémoire->disque (secondes)
+      # BACKUP_INTERVAL : intervalle de backup complet (secondes)
+      # INIT_BACKUP     : force un backup à chaque démarrage du conteneur
+      - SAVING_INTERVAL=${SAVING_INTERVAL:-600}
+      - BACKUP_INTERVAL=${BACKUP_INTERVAL:-900}
+      - INIT_BACKUP=${INIT_BACKUP:-false}
+      # --- Réseau ---
+      - GAME_PORT=8777
+      - QUERY_PORT=27015
+      - ECHO_PORT=18888
+      - MULTIHOME=0.0.0.0
+      # --- RCON (optionnel — n'est activé que si RCON_PASSWORD est renseigné) ---
+      - RCON_PASSWORD=${RCON_PASSWORD:-}
+      - RCON_PORT=19000
+      # --- Mods Steam Workshop (optionnel, ex: "123456,789012") ---
+      - MOD_IDS=${MOD_IDS:-}
+    ports:
+      - "${jeux1}:8777/udp"
+      - "${query}:27015/udp"
+      # RCON : n'ouvrir que si RCON_PASSWORD est défini ci-dessus
+      - "${jeux3}:19000/tcp"
+      # EchoPort (18888/tcp) volontairement NON publié : documenté "localhost only"
+      # et sans authentification. Accès admin via :
+      #   docker exec -it soulmask bash -c "telnet localhost 18888"
